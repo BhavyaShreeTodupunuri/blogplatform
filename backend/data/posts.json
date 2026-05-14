@@ -1,0 +1,62 @@
+[
+  {
+    "id": "1",
+    "title": "Welcome to My Blog! 🌸",
+    "content": "This is my first blog post! I am so excited to share my thoughts, experiences, and knowledge with you all. Stay tuned for more amazing content about AI, technology, fashion, and lifestyle. This platform is built with love using Node.js, Express, and vanilla JavaScript. I hope you enjoy reading as much as I enjoy writing!",
+    "excerpt": "This is my first blog post! I am so excited to share my thoughts and experiences with you all.",
+    "category": "General",
+    "tags": ["welcome", "first-post", "lifestyle"],
+    "author": "Bhavya Shree",
+    "authorId": "admin",
+    "image": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800",
+    "likes": 24,
+    "featured": true,
+    "createdAt": "2026-05-01T10:00:00.000Z",
+    "updatedAt": "2026-05-01T10:00:00.000Z"
+  },
+  {
+    "id": "2",
+    "title": "My Journey into Artificial Intelligence 🤖",
+    "content": "As a B.Tech AI student at Anurag University, I have been fascinated by the world of Artificial Intelligence. From machine learning algorithms to neural networks, the field is constantly evolving. In this post, I want to share what I have learned so far and how AI is changing the world around us. The most exciting part of studying AI is seeing real-world applications - from recommendation systems to autonomous vehicles. Every day brings new discoveries and challenges that push the boundaries of what machines can do.",
+    "excerpt": "As a B.Tech AI student, I share my fascinating journey into the world of Artificial Intelligence.",
+    "category": "Technology",
+    "tags": ["AI", "technology", "student-life"],
+    "author": "Bhavya Shree",
+    "authorId": "admin",
+    "image": "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=800",
+    "likes": 42,
+    "featured": true,
+    "createdAt": "2026-05-05T10:00:00.000Z",
+    "updatedAt": "2026-05-05T10:00:00.000Z"
+  },
+  {
+    "id": "3",
+    "title": "Building Whimsy - My Entrepreneurship Story 🎀",
+    "content": "Starting my own lifestyle accessories brand Whimsy was one of the best decisions I have ever made. It taught me so much about UI/UX design, branding, digital marketing, and running a business. The journey was not easy - from designing the logo to building the e-commerce website, every step was a learning experience. But seeing customers enjoy my products made it all worthwhile. In this post, I share the story behind Whimsy and the lessons I learned as a student entrepreneur.",
+    "excerpt": "The story behind my lifestyle accessories brand Whimsy and what I learned as a student entrepreneur.",
+    "category": "Entrepreneurship",
+    "tags": ["whimsy", "entrepreneurship", "lifestyle"],
+    "author": "Bhavya Shree",
+    "authorId": "admin",
+    "image": "https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?w=800",
+    "likes": 38,
+    "featured": false,
+    "createdAt": "2026-05-08T10:00:00.000Z",
+    "updatedAt": "2026-05-08T10:00:00.000Z"
+  },
+  {
+    "id": "4",
+    "title": "Top 5 Python Tips Every Beginner Should Know 🐍",
+    "content": "Python is one of the most popular programming languages in the world, and for good reason! It is easy to learn, powerful, and versatile. Here are my top 5 tips for Python beginners. First, use list comprehensions for cleaner code. Second, take advantage of Python's built-in functions. Third, learn about virtual environments early. Fourth, use f-strings for string formatting. Fifth, practice with real projects rather than just tutorials. These tips have personally helped me improve my Python skills significantly during my internship.",
+    "excerpt": "My top 5 Python tips that every beginner programmer should know to level up their coding skills.",
+    "category": "Programming",
+    "tags": ["python", "programming", "tips"],
+    "author": "Bhavya Shree",
+    "authorId": "admin",
+    "image": "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=800",
+    "likes": 56,
+    "featured": true,
+    "createdAt": "2026-05-10T10:00:00.000Z",
+    "updatedAt": "2026-05-10T10:00:00.000Z"
+  }
+]

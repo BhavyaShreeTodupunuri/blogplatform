@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post - Bhavya's Blog ✍️</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-logo"><a href="index.html">✍️ Bhavya's Blog</a></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="blog.html">Blog</a></li>
+        </ul>
+        <div class="nav-auth" id="navAuth"></div>
+    </nav>
+
+    <section class="post-page">
+        <div class="container">
+            <div class="post-layout">
+                <div class="post-main" id="postMain">
+                    <div class="loading-state">Loading post...</div>
+                </div>
+                <div class="sidebar">
+                    <div class="sidebar-card">
+                        <h4>Recent Posts</h4>
+                        <div id="recentPosts"></div>
+                    </div>
+                    <div class="sidebar-card">
+                        <h4>Categories</h4>
+                        <div>
+                            <a href="blog.html?category=Technology" class="category-pill">🤖 Technology</a>
+                            <a href="blog.html?category=Programming" class="category-pill">💻 Programming</a>
+                            <a href="blog.html?category=Entrepreneurship" class="category-pill">🚀 Entrepreneurship</a>
+                            <a href="blog.html?category=Lifestyle" class="category-pill">🌸 Lifestyle</a>
+                            <a href="blog.html?category=General" class="category-pill">📝 General</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-bottom"><p>© 2026 Bhavya Shree Todupunuri ✍️</p></div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const postId = new URLSearchParams(window.location.search).get('id');
+        let liked = false;
+
+        async function loadPost() {
+            if (!postId) { window.location.href = 'blog.html'; return; }
+
+            try {
+                const res = await fetch(`/api/posts/${postId}`);
+                const post = await res.json();
+                const user = getUser();
+
+                document.title = `${post.title} - Bhavya's Blog`;
+
+                document.getElementById('postMain').innerHTML = `
+                    <a href="blog.html" class="btn-outline" style="margin-bottom:1.5rem;display:inline-flex">
+                        <i class="fas fa-arrow-left"></i> Back to Blog
+                    </a>
+                    <img src="${post.image}" alt="${post.title}" class="post-hero-img">
+                    <div class="post-header">
+                        <div class="post-header-meta">
+                            <span class="post-category-badge">${post.category}</span>
+                            ${(post.tags||[]).map(t=>`<span class="tag">#${t}</span>`).join('')}
+                        </div>
+                        <h1>${post.title}</h1>
+                        <div class="post-author-info">
+                            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(post.author)}&background=c8b4e8&color=fff&size=100" alt="${post.author}" class="author-avatar-lg">
+                            <div class="author-details">
+                                <h4>${post.author}</h4>
+                                <p>${formatDate(post.createdAt)}</p>
+                            </div>
+                            ${user && (user.id === post.authorId || user.role === 'admin') ? `
+                                <div style="margin-left:auto;display:flex;gap:0.5rem">
+                                    <a href="create-post.html?edit=${post.id}" class="btn-outline">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <button class="btn-danger" onclick="deletePost('${post.id}')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </div>` : ''}
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        ${post.content.split('\n').map(p => p ? `<p>${p}</p>` : '').join('')}
+                    </div>
+                    <div class="post-actions">
+                        <button class="like-btn" id="likeBtn" onclick="likePost('${post.id}')">
+                            <i class="fas fa-heart"></i>
+                            <span id="likeCount">${post.likes}</span> Likes
+                        </button>
+                        <a href="blog.html" class="btn-outline">
+                            <i class="fas fa-arrow-left"></i> More Posts
+                        </a>
+                    </div>
+                    <div class="comments-section" id="commentsSection"></div>`;
+
+                loadComments();
+                loadRecentPosts();
+            } catch {
+                document.getElementById('postMain').innerHTML = '<p>Post not found!</p>';
+            }
+        }
+
+        async function likePost(id) {
+            const res = await fetch(`/api/posts/${id}/like`, { method: 'POST' });
+            const data = await res.json();
+            document.getElementById('likeCount').textContent = data.likes;
+            document.getElementById('likeBtn').classList.add('liked');
+        }
+
+        async function deletePost(id) {
+            if (!confirm('Delete this post?')) return;
+            const token = getToken();
+            await fetch(`/api/posts/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            showToast('Post deleted!');
+            setTimeout(() => window.location.href = 'blog.html', 1000);
+        }
+
+        async function loadComments() {
+            const res = await fetch(`/api/comments/${postId}`);
+            const comments = await res.json();
+            const user = getUser();
+
+            const section = document.getElementById('commentsSection');
+            section.innerHTML = `
+                <h3>💬 Comments (${comments.length})</h3>
+                ${user ? `
+                    <div class="comment-form">
+                        <p style="font-weight:600;margin-bottom:0.8rem;color:var(--purple)">Leave a Comment</p>
+                        <textarea id="commentText" placeholder="Share your thoughts..."></textarea>
+                        <button class="btn-primary" onclick="submitComment()">
+                            <i class="fas fa-paper-plane"></i> Post Comment
+                        </button>
+                    </div>` : `
+                    <div style="background:var(--lavender);padding:1rem;border-radius:12px;margin-bottom:1.5rem;text-align:center">
+                        <a href="login.html" style="color:var(--purple);font-weight:600">Login to comment</a>
+                    </div>`}
+                <div id="commentsList">
+                    ${comments.length ? comments.map(c => createCommentCard(c, user)).join('') : '<p style="color:var(--text-light);text-align:center;padding:2rem">No comments yet. Be the first!</p>'}
+                </div>`;
+        }
+
+        function createCommentCard(comment, user) {
+            const canDelete = user && (user.id === comment.authorId || user.role === 'admin');
+            return `
+                <div class="comment-card">
+                    <div class="comment-header">
+                        <img src="${comment.avatar}" alt="${comment.author}" class="comment-avatar">
+                        <div class="comment-author-info">
+                            <h4>${comment.author}</h4>
+                            <p>${formatDate(comment.createdAt)}</p>
+                        </div>
+                        ${canDelete ? `<button class="delete-comment-btn" onclick="deleteComment('${comment.id}')"><i class="fas fa-trash"></i></button>` : ''}
+                    </div>
+                    <p class="comment-content">${comment.content}</p>
+                </div>`;
+        }
+
+        async function submitComment() {
+            const content = document.getElementById('commentText').value.trim();
+            if (!content) { showToast('Please write something!', 'error'); return; }
+
+            const token = getToken();
+            const res = await fetch('/api/comments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ postId, content })
+            });
+
+            if (res.ok) {
+                showToast('Comment posted! 🎉');
+                loadComments();
+            } else {
+                showToast('Please login first!', 'error');
+            }
+        }
+
+        async function deleteComment(id) {
+            if (!confirm('Delete this comment?')) return;
+            const token = getToken();
+            await fetch(`/api/comments/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            loadComments();
+        }
+
+        async function loadRecentPosts() {
+            const res = await fetch('/api/posts');
+            const posts = await res.json();
+            const recent = posts.filter(p => p.id !== postId).slice(0, 4);
+            document.getElementById('recentPosts').innerHTML = recent.map(p => `
+                <div class="recent-post-item" onclick="window.location='post.html?id=${p.id}'">
+                    <img src="${p.image}" alt="${p.title}">
+                    <div>
+                        <h5>${p.title}</h5>
+                        <p>${formatDate(p.createdAt)}</p>
+                    </div>
+                </div>`).join('');
+        }
+
+        loadPost();
+    </script>
+</body>
+</html>

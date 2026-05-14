@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Posts - Bhavya's Blog ✍️</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-logo"><a href="index.html">✍️ Bhavya's Blog</a></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="blog.html">Blog</a></li>
+        </ul>
+        <div class="nav-auth" id="navAuth"></div>
+    </nav>
+
+    <div class="page-header">
+        <h1>My Posts 📝</h1>
+        <p>Manage your blog posts</p>
+    </div>
+
+    <section class="section">
+        <div class="container">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem">
+                <h2>Your Posts</h2>
+                <a href="create-post.html" class="btn-primary">
+                    <i class="fas fa-pen"></i> Write New Post
+                </a>
+            </div>
+            <div id="myPostsList"></div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+    <script>
+        const user = getUser();
+        if (!user) window.location.href = 'login.html';
+
+        async function loadMyPosts() {
+            const res = await fetch('/api/posts');
+            const posts = await res.json();
+            const myPosts = posts.filter(p => p.authorId === user.id);
+            const container = document.getElementById('myPostsList');
+
+            if (myPosts.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <h3>No posts yet!</h3>
+                        <p>Start writing your first blog post</p>
+                        <a href="create-post.html" class="btn-primary" style="margin-top:1rem">Write Post</a>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = myPosts.map(post => `
+                <div class="my-post-card">
+                    <img src="${post.image}" alt="${post.title}" class="my-post-img">
+                    <div class="my-post-info">
+                        <h3>${post.title}</h3>
+                        <p>${formatDate(post.createdAt)} · ${post.category} · ❤️ ${post.likes} likes</p>
+                        <div class="my-post-actions">
+                            <a href="post.html?id=${post.id}" class="btn-outline">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            <a href="create-post.html?edit=${post.id}" class="btn-outline">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <button class="btn-danger" onclick="deletePost('${post.id}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        async function deletePost(id) {
+            if (!confirm('Delete this post?')) return;
+            const token = getToken();
+            await fetch(`/api/posts/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            showToast('Post deleted!');
+            loadMyPosts();
+        }
+
+        loadMyPosts();
+    </script>
+</body>
+</html>

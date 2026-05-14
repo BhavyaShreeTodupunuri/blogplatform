@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Bhavya's Blog ✍️</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-logo"><a href="index.html">✍️ Bhavya's Blog</a></div>
+        <div class="nav-auth" id="navAuth"></div>
+    </nav>
+
+    <div class="page-header">
+        <h1>Admin Dashboard 👑</h1>
+        <p>Manage your blog platform</p>
+    </div>
+
+    <section class="section">
+        <div class="container">
+            <div class="admin-layout">
+                <div class="admin-sidebar">
+                    <h3>Menu</h3>
+                    <button class="admin-nav-item active" onclick="showTab('overview', this)">
+                        <i class="fas fa-chart-bar"></i> Overview
+                    </button>
+                    <button class="admin-nav-item" onclick="showTab('posts', this)">
+                        <i class="fas fa-file-alt"></i> All Posts
+                    </button>
+                    <button class="admin-nav-item" onclick="showTab('comments', this)">
+                        <i class="fas fa-comments"></i> Comments
+                    </button>
+                    <button class="admin-nav-item" onclick="showTab('users', this)">
+                        <i class="fas fa-users"></i> Users
+                    </button>
+                    <div style="margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border)">
+                        <a href="create-post.html" class="btn-primary" style="width:100%;justify-content:center">
+                            <i class="fas fa-pen"></i> Write Post
+                        </a>
+                    </div>
+                </div>
+
+                <div class="admin-content">
+                    <!-- OVERVIEW -->
+                    <div id="tab-overview">
+                        <div class="stats-grid" id="statsGrid">
+                            <div class="stat-card">
+                                <div class="stat-icon">📝</div>
+                                <h3 id="statPosts">0</h3>
+                                <p>Total Posts</p>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">💬</div>
+                                <h3 id="statComments">0</h3>
+                                <p>Total Comments</p>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">👤</div>
+                                <h3 id="statUsers">0</h3>
+                                <p>Total Users</p>
+                            </div>
+                        </div>
+                        <div class="form-card">
+                            <h3>Quick Actions</h3>
+                            <div style="display:flex;gap:1rem;flex-wrap:wrap">
+                                <a href="create-post.html" class="btn-primary"><i class="fas fa-pen"></i> New Post</a>
+                                <a href="blog.html" class="btn-secondary"><i class="fas fa-eye"></i> View Blog</a>
+                                <button class="btn-outline" onclick="showTab('posts', document.querySelectorAll('.admin-nav-item')[1])">
+                                    <i class="fas fa-list"></i> Manage Posts
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- POSTS -->
+                    <div id="tab-posts" style="display:none">
+                        <div class="form-card">
+                            <h3>All Blog Posts</h3>
+                            <div class="table-wrap" id="adminPostsTable"></div>
+                        </div>
+                    </div>
+
+                    <!-- COMMENTS -->
+                    <div id="tab-comments" style="display:none">
+                        <div class="form-card">
+                            <h3>All Comments</h3>
+                            <div id="adminCommentsList"></div>
+                        </div>
+                    </div>
+
+                    <!-- USERS -->
+                    <div id="tab-users" style="display:none">
+                        <div class="form-card">
+                            <h3>Registered Users</h3>
+                            <p style="color:var(--text-light);font-size:0.9rem">User data is stored securely.</p>
+                            <div id="adminUsersList" style="margin-top:1rem"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+    <script>
+        const user = getUser();
+        if (!user || user.role !== 'admin') window.location.href = 'login.html';
+
+        function showTab(tab, btn) {
+            document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.admin-nav-item').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).style.display = 'block';
+            if (btn) btn.classList.add('active');
+            if (tab === 'posts') loadAdminPosts();
+            if (tab === 'comments') loadAdminComments();
+            if (tab === 'overview') loadStats();
+        }
+
+        async function loadStats() {
+            const postsRes = await fetch('/api/posts');
+            const posts = await postsRes.json();
+            document.getElementById('statPosts').textContent = posts.length;
+
+            let totalComments = 0;
+            for (const post of posts.slice(0, 5)) {
+                const cRes = await fetch(`/api/comments/${post.id}`);
+                const comments = await cRes.json();
+                totalComments += comments.length;
+            }
+            document.getElementById('statComments').textContent = totalComments + '+';
+            document.getElementById('statUsers').textContent = '5+';
+        }
+
+        async function loadAdminPosts() {
+            const res = await fetch('/api/posts');
+            const posts = await res.json();
+            const token = getToken();
+
+            document.getElementById('adminPostsTable').innerHTML = `
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Title</th><th>Category</th><th>Author</th><th>Date</th><th>Likes</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        ${posts.map(p => `
+                            <tr>
+                                <td><a href="post.html?id=${p.id}" style="color:var(--purple)">${p.title.substring(0, 40)}...</a></td>
+                                <td>${p.category}</td>
+                                <td>${p.author}</td>
+                                <td>${formatDate(p.createdAt)}</td>
+                                <td>❤️ ${p.likes}</td>
+                                <td style="display:flex;gap:0.5rem">
+                                    <a href="create-post.html?edit=${p.id}" class="btn-outline" style="padding:0.3rem 0.8rem;font-size:0.8rem">Edit</a>
+                                    <button class="btn-danger" style="padding:0.3rem 0.8rem;font-size:0.8rem" onclick="adminDeletePost('${p.id}')">Delete</button>
+                                </td>
+                            </tr>`).join('')}
+                    </tbody>
+                </table>`;
+        }
+
+        async function adminDeletePost(id) {
+            if (!confirm('Delete this post?')) return;
+            const token = getToken();
+            await fetch(`/api/posts/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            loadAdminPosts();
+            showToast('Post deleted!');
+        }
+
+        async function loadAdminComments() {
+            const postsRes = await fetch('/api/posts');
+            const posts = await postsRes.json();
+            const token = getToken();
+            let allComments = [];
+
+            for (const post of posts) {
+                const cRes = await fetch(`/api/comments/${post.id}`);
+                const comments = await cRes.json();
+                allComments.push(...comments.map(c => ({...c, postTitle: post.title})));
+            }
+
+            document.getElementById('adminCommentsList').innerHTML = allComments.length
+                ? allComments.map(c => `
+                    <div class="comment-card">
+                        <div class="comment-header">
+                            <img src="${c.avatar}" class="comment-avatar" alt="${c.author}">
+                            <div class="comment-author-info">
+                                <h4>${c.author}</h4>
+                                <p>On: "${c.postTitle?.substring(0,40)}..." · ${formatDate(c.createdAt)}</p>
+                            </div>
+                            <button class="delete-comment-btn" onclick="adminDeleteComment('${c.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <p class="comment-content">${c.content}</p>
+                    </div>`).join('')
+                : '<p style="color:var(--text-light)">No comments yet!</p>';
+        }
+
+        async function adminDeleteComment(id) {
+            if (!confirm('Delete this comment?')) return;
+            const token = getToken();
+            await fetch(`/api/comments/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            loadAdminComments();
+            showToast('Comment deleted!');
+        }
+
+        loadStats();
+    </script>
+</body>
+</html>

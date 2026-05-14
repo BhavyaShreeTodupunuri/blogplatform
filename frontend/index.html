@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bhavya's Blog ✍️ - Stories, Tech & Life</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-logo">
+            <a href="index.html">✍️ Bhavya's Blog</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="blog.html?category=Technology">Technology</a></li>
+            <li><a href="blog.html?category=Programming">Programming</a></li>
+        </ul>
+        <div class="nav-auth" id="navAuth"></div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-tag">
+                <i class="fas fa-pen"></i>
+                Welcome to my corner of the internet
+            </div>
+            <h1>Stories, Tech &<br><span>Creative Minds</span></h1>
+            <p class="hero-desc">I write about Artificial Intelligence, programming, entrepreneurship, and life as a student developer. Join me on this journey! 🚀</p>
+            <div class="hero-btns">
+                <a href="blog.html" class="btn-primary">
+                    <i class="fas fa-book-open"></i> Read Blog
+                </a>
+                <a href="login.html" class="btn-secondary">
+                    <i class="fas fa-pen"></i> Start Writing
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <h3 id="totalPosts">0</h3>
+                    <p>Blog Posts</p>
+                </div>
+                <div class="stat">
+                    <h3 id="totalComments">0</h3>
+                    <p>Comments</p>
+                </div>
+                <div class="stat">
+                    <h3>∞</h3>
+                    <p>Ideas</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED POST -->
+    <section class="section" style="background: white;">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">⭐ Featured</span>
+                <h2 class="section-title">Editor's <span>Pick</span></h2>
+            </div>
+            <div id="featuredPost"></div>
+        </div>
+    </section>
+
+    <!-- RECENT POSTS -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">📝 Latest</span>
+                <h2 class="section-title">Recent <span>Posts</span></h2>
+            </div>
+            <div class="posts-grid" id="recentPosts">
+                <div class="loading-state">Loading posts...</div>
+            </div>
+            <div style="text-align:center; margin-top:3rem">
+                <a href="blog.html" class="btn-primary">View All Posts <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section class="section" style="background:white">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">🏷️ Topics</span>
+                <h2 class="section-title">Browse by <span>Category</span></h2>
+            </div>
+            <div style="text-align:center">
+                <a href="blog.html?category=Technology" class="category-pill">🤖 Technology</a>
+                <a href="blog.html?category=Programming" class="category-pill">💻 Programming</a>
+                <a href="blog.html?category=Entrepreneurship" class="category-pill">🚀 Entrepreneurship</a>
+                <a href="blog.html?category=Lifestyle" class="category-pill">🌸 Lifestyle</a>
+                <a href="blog.html?category=General" class="category-pill">📝 General</a>
+                <a href="blog.html?category=AI" class="category-pill">🧠 AI</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h2>✍️ Bhavya's Blog</h2>
+                <p>Sharing thoughts on tech, life, and everything in between.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Navigate</h4>
+                <a href="index.html">Home</a>
+                <a href="blog.html">Blog</a>
+                <a href="login.html">Login</a>
+            </div>
+            <div class="footer-links">
+                <h4>Categories</h4>
+                <a href="blog.html?category=Technology">Technology</a>
+                <a href="blog.html?category=Programming">Programming</a>
+                <a href="blog.html?category=Lifestyle">Lifestyle</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Bhavya Shree Todupunuri. All rights reserved. ✍️</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        async function loadHome() {
+            try {
+                const [postsRes, commentsRes] = await Promise.all([
+                    fetch('/api/posts'),
+                    fetch('/api/comments/1')
+                ]);
+                const posts = await postsRes.json();
+
+                // Stats
+                document.getElementById('totalPosts').textContent = posts.length;
+
+                // Featured post
+                const featured = posts.find(p => p.featured) || posts[0];
+                if (featured) {
+                    document.getElementById('featuredPost').innerHTML = `
+                        <div class="featured-post" onclick="window.location='post.html?id=${featured.id}'">
+                            <div class="featured-img">
+                                <img src="${featured.image}" alt="${featured.title}">
+                            </div>
+                            <div class="featured-body">
+                                <span class="featured-label">⭐ Featured Post</span>
+                                <div class="post-meta" style="margin-bottom:1rem">
+                                    <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(featured.author)}&background=c8b4e8&color=fff" class="post-author-avatar" alt="">
+                                    <span>${featured.author}</span>
+                                    <span class="meta-dot">·</span>
+                                    <span>${formatDate(featured.createdAt)}</span>
+                                </div>
+                                <h2>${featured.title}</h2>
+                                <p>${featured.excerpt}</p>
+                                <span class="btn-primary" style="display:inline-flex;width:fit-content">
+                                    Read More <i class="fas fa-arrow-right"></i>
+                                </span>
+                            </div>
+                        </div>`;
+                }
+
+                // Recent posts (exclude featured)
+                const recent = posts.filter(p => p.id !== featured?.id).slice(0, 3);
+                document.getElementById('recentPosts').innerHTML = recent.length
+                    ? recent.map(p => createPostCard(p)).join('')
+                    : '<div class="empty-state"><p>No posts yet!</p></div>';
+
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // Load total comments count
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/posts');
+                const posts = await res.json();
+                let total = 0;
+                document.getElementById('totalPosts').textContent = posts.length;
+                document.getElementById('totalComments').textContent = '10+';
+            } catch {}
+        }
+
+        loadHome();
+    </script>
+</body>
+</html>

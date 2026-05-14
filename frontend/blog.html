@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - Bhavya's Blog ✍️</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-logo"><a href="index.html">✍️ Bhavya's Blog</a></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="blog.html">Blog</a></li>
+        </ul>
+        <div class="nav-auth" id="navAuth"></div>
+    </nav>
+
+    <div class="page-header">
+        <h1>All Blog Posts ✍️</h1>
+        <p>Explore stories, ideas and knowledge</p>
+    </div>
+
+    <section class="section">
+        <div class="container">
+            <div class="blog-filters">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search posts...">
+                </div>
+                <div class="filter-tabs" id="filterTabs">
+                    <button class="filter-tab active" data-cat="all">All</button>
+                    <button class="filter-tab" data-cat="Technology">Technology</button>
+                    <button class="filter-tab" data-cat="Programming">Programming</button>
+                    <button class="filter-tab" data-cat="Entrepreneurship">Entrepreneurship</button>
+                    <button class="filter-tab" data-cat="Lifestyle">Lifestyle</button>
+                    <button class="filter-tab" data-cat="General">General</button>
+                </div>
+            </div>
+            <div class="posts-grid" id="postsGrid">
+                <div class="loading-state">Loading posts...</div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-bottom"><p>© 2026 Bhavya Shree Todupunuri ✍️</p></div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let allPosts = [];
+        let activeCategory = 'all';
+
+        async function loadPosts() {
+            try {
+                const res = await fetch('/api/posts');
+                allPosts = await res.json();
+
+                const params = new URLSearchParams(window.location.search);
+                const cat = params.get('category');
+                if (cat) {
+                    activeCategory = cat;
+                    document.querySelectorAll('.filter-tab').forEach(t => {
+                        t.classList.toggle('active', t.dataset.cat === cat);
+                    });
+                }
+                renderPosts();
+            } catch {
+                document.getElementById('postsGrid').innerHTML = '<p class="empty-state">Could not load posts</p>';
+            }
+        }
+
+        function renderPosts() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            let filtered = allPosts;
+            if (activeCategory !== 'all') filtered = filtered.filter(p => p.category === activeCategory);
+            if (search) filtered = filtered.filter(p => p.title.toLowerCase().includes(search) || p.excerpt.toLowerCase().includes(search));
+
+            const grid = document.getElementById('postsGrid');
+            grid.innerHTML = filtered.length
+                ? filtered.map(p => createPostCard(p)).join('')
+                : '<div class="empty-state"><div class="empty-icon">📝</div><h3>No posts found</h3></div>';
+        }
+
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                activeCategory = tab.dataset.cat;
+                renderPosts();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', renderPosts);
+        loadPosts();
+    </script>
+</body>
+</html>
